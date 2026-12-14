@@ -1,36 +1,67 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nexo Tech
 
-## Getting Started
+Sitio web inicial para un negocio peruano de tecnología y soporte técnico. **Nexo Tech** es un nombre temporal.
 
-First, run the development server:
+## Tecnologías
+
+- Next.js con App Router y React
+- TypeScript
+- CSS global para los estilos iniciales
+- Git para el historial de cambios
+
+## Arquitectura inicial
+
+Empezamos con una arquitectura pequeña organizada por responsabilidad:
+
+```text
+src/
+  app/                 Rutas, layout global y estilos
+  components/          Piezas de interfaz reutilizables
+  data/                Datos de ejemplo del catálogo
+```
+
+En Next.js, `src/app/page.tsx` representa la página de inicio (`/`) y `layout.tsx` comparte la estructura general y los metadatos. Los componentes se mantienen como Server Components mientras no necesiten estado o interacción del navegador; cuando incorporemos búsqueda o carrito interactivo, añadiremos componentes cliente solo donde hagan falta. Los datos de productos están separados para que después podamos sustituirlos por una base de datos sin rehacer toda la presentación.
+
+No estamos usando todavía una arquitectura de microservicios ni capas de backend: para una primera versión serían complejidad sin necesidad. Cuando aparezcan funciones como reservas de reparación, usuarios o inventario, definiremos los módulos y persistencia que esas funciones requieran.
+
+## Ejecutar localmente
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abre <http://localhost:3000> en el navegador. En PowerShell, si `npm` está bloqueado por la política de scripts, usa `npm.cmd run dev`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Flujo de Git
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Antes de guardar un cambio, revisa qué cambió:
 
-## Learn More
+```bash
+git status
+git diff
+```
 
-To learn more about Next.js, take a look at the following resources:
+Agrupa archivos relacionados y escribe un commit breve en español o inglés, en presente, con el tipo de cambio al inicio. Seguiremos el formato **Conventional Commits**:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```text
+tipo: descripción breve
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Tipos útiles: `feat` para una función nueva, `fix` para corregir un error, `docs` para documentación y `refactor` para reorganizar código sin cambiar lo que ve el usuario.
 
-## Deploy on Vercel
+Ejemplos:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```text
+feat: crea la portada de Nexo Tech
+docs: explica la arquitectura inicial
+fix: corrige el menú en móviles
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Luego:
+
+```bash
+git add src README.md
+git commit -m "feat: crea la portada de Nexo Tech"
+```
+
+Un commit guarda una unidad pequeña y entendible en el historial local. Publicarlo en GitHub (con `git push`) es otro paso; primero conectaremos un repositorio remoto cuando quieras compartir el proyecto.
