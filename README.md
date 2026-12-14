@@ -1,67 +1,44 @@
 # Nexo Tech
 
-Sitio web inicial para un negocio peruano de tecnología y soporte técnico. **Nexo Tech** es un nombre temporal.
+Proyecto web para una tienda de tecnología y soporte técnico en Perú. **Nexo Tech es un nombre provisional**; los datos comerciales todavía se deben confirmar antes de abrir el sitio al público.
 
-## Tecnologías
+## Qué incluye
 
-- Next.js con App Router y React
-- TypeScript
-- CSS global para los estilos iniciales
-- Git para el historial de cambios
+- Catálogo conectado a PostgreSQL y administración de categorías y productos.
+- Formulario de soporte y panel privado de solicitudes.
+- Carrito, creación de pedidos, seguimiento privado e inventario.
+- Registro manual de pagos: pago al recoger o coordinación con el negocio. No se procesan pagos en línea.
+- Panel administrativo protegido con Better Auth.
 
-## Arquitectura inicial
+## Tecnologías y organización
 
-Empezamos con una arquitectura pequeña organizada por responsabilidad:
+- Next.js App Router, React y TypeScript.
+- PostgreSQL para catálogo, soporte, pedidos y autenticación.
+- Server Components para páginas, Server Actions para cambios y consultas parametrizadas a la base de datos.
+- `src/app`: rutas y acciones; `src/components`: interfaz; `src/data`: consultas; `src/lib`: conexión y autenticación; `database`: migraciones SQL.
 
-```text
-src/
-  app/                 Rutas, layout global y estilos
-  components/          Piezas de interfaz reutilizables
-  data/                Datos de ejemplo del catálogo
-```
+## Ejecutar en local
 
-En Next.js, `src/app/page.tsx` representa la página de inicio (`/`) y `layout.tsx` comparte la estructura general y los metadatos. Los componentes se mantienen como Server Components mientras no necesiten estado o interacción del navegador; cuando incorporemos búsqueda o carrito interactivo, añadiremos componentes cliente solo donde hagan falta. Los datos de productos están separados para que después podamos sustituirlos por una base de datos sin rehacer toda la presentación.
+1. Instala Node.js y PostgreSQL.
+2. Copia `.env.example` a `.env.local` y configura la conexión y un secreto privado para Better Auth. No compartas ni subas `.env.local`.
+3. Instala dependencias:
 
-No estamos usando todavía una arquitectura de microservicios ni capas de backend: para una primera versión serían complejidad sin necesidad. Cuando aparezcan funciones como reservas de reparación, usuarios o inventario, definiremos los módulos y persistencia que esas funciones requieran.
+   ```powershell
+   npm install
+   ```
 
-## Ejecutar localmente
+4. En pgAdmin, ejecuta `database/001.catalog.schema.sql` a `database/005.orders-contact-consent.sql`, en ese orden y sobre `nexotech_db`.
+5. Crea las tablas de autenticación y el primer administrador con los pasos de [database/README.md](database/README.md). La CLI solicita la contraseña de forma interactiva; no la escribas como argumento.
+6. Inicia el servidor:
 
-```bash
-npm run dev
-```
+   ```powershell
+   npm run dev
+   ```
 
-Abre <http://localhost:3000> en el navegador. En PowerShell, si `npm` está bloqueado por la política de scripts, usa `npm.cmd run dev`.
+Abre <http://localhost:3000>. El panel está en `/admin/login`.
 
-## Flujo de Git
+## Antes de publicar
 
-Antes de guardar un cambio, revisa qué cambió:
+Completa y revisa la identidad final del negocio, correo y teléfono de contacto, dirección y horario, cobertura y costo de entrega, medios de pago, productos y políticas de privacidad, cambios, devoluciones y garantía. El sitio actual coordina manualmente entregas y pagos; el costo de envío no está incluido en el total del carrito.
 
-```bash
-git status
-git diff
-```
-
-Agrupa archivos relacionados y escribe un commit breve en español o inglés, en presente, con el tipo de cambio al inicio. Seguiremos el formato **Conventional Commits**:
-
-```text
-tipo: descripción breve
-```
-
-Tipos útiles: `feat` para una función nueva, `fix` para corregir un error, `docs` para documentación y `refactor` para reorganizar código sin cambiar lo que ve el usuario.
-
-Ejemplos:
-
-```text
-feat: crea la portada de Nexo Tech
-docs: explica la arquitectura inicial
-fix: corrige el menú en móviles
-```
-
-Luego:
-
-```bash
-git add src README.md
-git commit -m "feat: crea la portada de Nexo Tech"
-```
-
-Un commit guarda una unidad pequeña y entendible en el historial local. Publicarlo en GitHub (con `git push`) es otro paso; primero conectaremos un repositorio remoto cuando quieras compartir el proyecto.
+La publicación y el dominio propio se definirán en una etapa posterior. Para verificar el proyecto localmente, ejecuta `npm run lint` y `npm run build`.

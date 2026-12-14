@@ -1,17 +1,46 @@
-export type Product = {
-  category: string;
+import type { QueryResultRow } from "pg";
+import { dbPool } from "@/lib/db";
+
+export type CatalogProduct = QueryResultRow & {
+  id: string;
   name: string;
+  category: string;
+  categorySlug: string;
+  brand: string | null;
+  model: string | null;
+  description: string;
+  imageUrl: string | null;
   price: string;
-  oldPrice?: string;
-  icon: string;
-  tone: "mint" | "lavender" | "peach" | "blue";
-  badge: string;
+  compareAtPrice: string | null;
+  stockQuantity: number;
+  isFeatured: boolean;
 };
 
-export const featuredProducts: Product[] = [
-  { category: "TECLADOS", name: "Teclado mecánico Nova 75", price: "S/ 189", oldPrice: "S/ 229", icon: "⌨", tone: "mint", badge: "MÁS VENDIDO" },
-  { category: "AUDIO", name: "Audífonos Pulse inalámbricos", price: "S/ 149", oldPrice: "S/ 189", icon: "◖))", tone: "lavender", badge: "-20%" },
-  { category: "MOUSE", name: "Mouse inalámbrico Orbit", price: "S/ 79", icon: "◉", tone: "peach", badge: "NUEVO" },
-  { category: "HUBS & CABLES", name: "Hub USB-C 6 en 1", price: "S/ 119", oldPrice: "S/ 149", icon: "⌁", tone: "blue", badge: "-20%" },
-  {category: "WEBCAMS", name: "Webcam Full HD Focus", price: "S/ 139", icon: "◎", tone: "blue", badge: "NUEVO",},
-];
+export async function getCatalogProducts({ featuredOnly = false } = {}) {
+  const result = await dbPool.query<CatalogProduct>(
+    `
+      SELECT
+        p.id::text AS id,
+        p.name,
+        c.name AS category,
+        c.slug AS "categorySlug",
+        p.brand,
+        p.model,
+        p.description,
+        (SELECT pi.image_url FROM product_images AS pi WHERE pi.product_id = p.id ORDER BY pi.sort_order, pi.id LIMIT 1) AS "imageUrl",
+        p.price::text AS price,
+        p.compare_at_price::text AS "compareAtPrice",
+        p.stock_quantity AS "stockQuantity",
+        p.is_featured AS "isFeatured"
+      FROM products AS p
+      INNER JOIN categories AS c ON c.id = p.category_id
+      WHERE p.is_active = TRUE
+        AND c.is_active = TRUE
+        AND ($1::boolean = FALSE OR p.is_featured = TRUE)
+      ORDER BY p.is_featured DESC, p.created_at DESC, p.id DESC
+    `,
+    [featuredOnly],
+  );
+
+  return result.rows;
+}
